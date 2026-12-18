@@ -1,0 +1,28 @@
+name: Reassemble index
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/reassemble-index.yml"
+permissions:
+  contents: write
+jobs:
+  reassemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reassemble and commit index.html
+        run: |
+          set -e
+          cat index.html.gz.part-aa index.html.gz.part-ab > /tmp/index.html.gz
+          gzip -t /tmp/index.html.gz
+          gunzip -c /tmp/index.html.gz > index.html.new
+          ls -l index.html.new
+          mv index.html.new index.html
+          rm index.html.gz.part-aa index.html.gz.part-ab
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A index.html index.html.gz.part-aa index.html.gz.part-ab
+          git commit -m "Update index.html to current FTX AI Video Maker site"
+          git push
